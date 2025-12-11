@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>BioLoop AI</title>
+    <style>
+        :root {
+            --bg-body: #000000;
+            --bg-card: #1c1c1e;
+            --text-primary: #f5f5f7;
+            --text-secondary: #86868b;
+            --accent-green: #30d158;
+            --separator: #38383a;
+            --radius-l: 24px;
+            --font-stack: -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            font-family: var(--font-stack);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px 10px;
+            padding-top: env(safe-area-inset-top);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 390px;
+            margin: 0 auto;
+            position: relative;
+            padding-bottom: 40px;
+        }
+
+        /* --- Header --- */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 5px 20px 5px; position: sticky; top: 0; z-index: 100;
+            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        }
+        .brand { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; }
+        .status-pill {
+            font-size: 0.75rem; background: rgba(48, 209, 88, 0.15); color: var(--accent-green);
+            padding: 6px 12px; border-radius: 20px; font-weight: 500; display: flex; align-items: center; gap: 6px;
+        }
+        .status-dot { width: 6px; height: 6px; background-color: var(--accent-green); border-radius: 50%; box-shadow: 0 0 8px var(--accent-green); }
+
+        /* --- Hero --- */
+        .hero-section { text-align: center; margin: 20px 0 40px 0; animation: fadeScale 0.6s ease forwards; }
+        .scan-circle {
+            width: 140px; height: 140px; margin: 0 auto 20px;
+            background: radial-gradient(circle, rgba(48,209,88,0.1) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative;
+        }
+        .scan-circle::after {
+            content: ''; position: absolute; width: 100%; height: 100%; border-radius: 50%;
+            border: 1px solid rgba(48, 209, 88, 0.3); animation: breathe 3s infinite ease-in-out;
+        }
+        .emoji-display { font-size: 4.5rem; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5)); }
+        h1 { font-size: 1.7rem; font-weight: 600; margin-bottom: 6px; }
+        .subtitle { color: var(--text-secondary); font-size: 0.95rem; }
+
+        /* --- Grid --- */
+        .bento-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;
+            animation: slideUp 0.6s 0.1s ease forwards; opacity: 0; transform: translateY(20px);
+        }
+        .card { background-color: var(--bg-card); border-radius: var(--radius-l); padding: 20px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+        .card-full { grid-column: span 2; }
+        .card-label { font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; margin-bottom: 8px; }
+        .card-value { font-size: 1.8rem; font-weight: 600; color: var(--text-primary); }
+        .unit { font-size: 1rem; color: var(--text-secondary); font-weight: 500; margin-left: 2px; }
+
+        /* --- Bars --- */
+        .energy-info { display: flex; justify-content: space-between; width: 100%; margin-bottom: 10px; }
+        .progress-container { width: 100%; height: 8px; background-color: #38383a; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #30d158, #28cd41); width: 0%; border-radius: 10px; transition: width 1s ease; }
+        .context-text { margin-top: 12px; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4; }
+        .context-highlight { color: var(--text-primary); font-weight: 500; }
+
+        /* --- Timeline --- */
+        .timeline-section {
+            background-color: var(--bg-card); border-radius: var(--radius-l); padding: 24px; margin-bottom: 24px;
+            opacity: 0; transform: translateY(20px); animation: slideUp 0.6s 0.2s ease forwards;
+        }
+        .section-title { font-size: 1rem; font-weight: 600; margin-bottom: 20px; }
+        .step { display: flex; gap: 16px; padding-bottom: 24px; position: relative; }
+        .step::before { content: ''; position: absolute; left: 5px; top: 18px; bottom: -6px; width: 2px; background-color: var(--separator); z-index: 0; }
+        .step:last-child::before { display: none; }
+        .step-indicator { width: 12px; height: 12px; border-radius: 50%; background-color: var(--separator); z-index: 1; margin-top: 5px; transition: background-color 0.3s; }
+        .step.active .step-indicator { background-color: var(--accent-green); box-shadow: 0 0 0 4px rgba(48, 209, 88, 0.2); }
+        .step-content h4 { font-size: 0.95rem; font-weight: 500; margin-bottom: 4px; color: var(--text-secondary); }
+        .step.active h4 { color: var(--text-primary); }
+        .step-content p { font-size: 0.85rem; color: var(--text-secondary); opacity: 0.7; }
+
+        /* --- Button --- */
+        .action-btn {
+            width: 100%; padding: 18px; background-color: var(--text-primary); color: black; border: none; border-radius: 16px;
+            font-size: 1rem; font-weight: 600; cursor: pointer; opacity: 0; animation: fadeIn 0.5s 0.4s ease forwards;
+        }
+
+        /* --- LOADING SCREEN (CSS FAILSAFE) --- */
+        #loading-screen {
+            position: fixed; inset: 0; background: #000; z-index: 9999;
+            display: flex; justify-content: center; align-items: center; flex-direction: column;
+            /* CRITICAL: This forces it to disappear after 1.5s even if JS fails */
+            animation: force-hide 0.5s ease 1.5s forwards;
+            pointer-events: auto;
+        }
+        .spinner {
+            width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.1); border-radius: 50%;
+            border-top-color: var(--text-primary); animation: spin 0.8s linear infinite;
+        }
+        .loading-text { margin-top: 20px; font-size: 0.8rem; color: var(--text-secondary); }
+
+        @keyframes force-hide {
+            0% { opacity: 1; }
+            99% { opacity: 0; pointer-events: none; }
+            100% { opacity: 0; visibility: hidden; pointer-events: none; display: none; }
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes breathe { 0%, 100% { transform: scale(1); opacity: 0.3; } 50% { transform: scale(1.1); opacity: 0.1; } }
+        @keyframes fadeScale { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="loading-screen" onclick="this.style.display='none'">
+        <div class="spinner"></div>
+        <div class="loading-text">Verifying...</div>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <div class="brand">BioLoop</div>
+            <div class="status-pill"><div class="status-dot"></div>Connected</div>
+        </header>
+
+        <section class="hero-section">
+            <div class="scan-circle"><div class="emoji-display">🍎</div></div>
+            <h1>Apple Core</h1>
+            <div class="subtitle">Organic Waste Verified</div>
+        </section>
+
+        <div class="bento-grid">
+            <div class="card">
+                <div class="card-label">Weight</div>
+                <div><span class="card-value counter" data-target="124">0</span><span class="unit">g</span></div>
+            </div>
+            <div class="card">
+                <div class="card-label">Purity</div>
+                <div class="card-value" style="color: var(--accent-green);">99.8<span class="unit">%</span></div>
+            </div>
+            <div class="card card-full">
+                <div class="card-label">Energy Potential</div>
+                <div class="energy-info">
+                    <span style="font-size: 0.9rem; color: var(--text-primary);">Biogas Output</span>
+                    <span style="font-weight: 600;">0.04 m³</span>
+                </div>
+                <div class="progress-container"><div class="progress-fill" id="biogas-bar"></div></div>
+                <p class="context-text">Equivalent to charging a smartphone for <span class="context-highlight">15 minutes</span>.</p>
+            </div>
+        </div>
+
+        <div class="timeline-section">
+            <div class="section-title">Lifecycle Journey</div>
+            <div class="step active">
+                <div class="step-indicator"></div>
+                <div class="step-content"><h4>Collection & Analysis</h4><p>Campus Station (Now)</p></div>
+            </div>
+            <div class="step">
+                <div class="step-indicator"></div>
+                <div class="step-content"><h4>Pre-Processing</h4><p>Grinding and Dehydration</p></div>
+            </div>
+            <div class="step">
+                <div class="step-indicator"></div>
+                <div class="step-content"><h4>Energy Generation</h4><p>Biogas Facility</p></div>
+            </div>
+        </div>
+
+        <button class="action-btn" onclick="this.innerText='Points Added!'; this.style.background='#30d158'; this.style.color='white';">
+            Confirm & Collect Points
+        </button>
+        <div style="text-align: center; margin-top: 20px; font-size: 0.75rem; color: #444;">Session ID: TR-35-9821</div>
+    </div>
+
+    <script>
+        // Simple, Safe Animation Logic
+        setTimeout(() => {
+            // Animate Bar
+            const bar = document.getElementById('biogas-bar');
+            if(bar) bar.style.width = '75%';
+
+            // Animate Counters (Simpler Loop)
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                let current = 0;
+                // Simple interval instead of requestAnimationFrame to avoid iPhone frame issues
+                const timer = setInterval(() => {
+                    current += Math.ceil(target / 20);
+                    if (current >= target) {
+                        counter.innerText = target;
+                        clearInterval(timer);
+                    } else {
+                        counter.innerText = current;
+                    }
+                }, 30);
+            });
+        }, 1600); // Start animations slightly after the CSS loading screen fades
+    </script>
+</body>
+</html>
